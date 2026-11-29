@@ -1,0 +1,22 @@
+honest_mode=True, leakage_in_overfit=False
+Best params: {'C': 10, 'gamma': 'scale', 'kernel': 'rbf'}
+Training Acc: 99.34%
+Validation Acc: 97.84%
+
+Validation Classification Report:
+              precision    recall  f1-score   support
+
+      Benign       0.92      0.97      0.94       103
+ Early Pre-B       0.98      0.95      0.97       196
+       Pre-B       0.99      0.99      0.99       191
+       Pro-B       1.00      1.00      1.00       159
+
+    accuracy                           0.98       649
+   macro avg       0.97      0.98      0.98       649
+weighted avg       0.98      0.98      0.98       649
+
+Validation Confusion Matrix:
+[[100   3   0   0]
+ [  8 187   1   0]
+ [  1   1 189   0]
+ [  0   0   0 159]]

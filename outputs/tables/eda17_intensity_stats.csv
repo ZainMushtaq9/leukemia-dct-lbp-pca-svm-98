@@ -1,0 +1,5 @@
+label,mean_of_mean,mean_of_std,mean_of_max,mean_of_min
+Benign,68.59856,78.698044,204.2,0.0
+Early Pre-B,58.265636,65.44265,183.04,0.0
+Pre-B,68.5116,74.19893,197.8,0.0
+Pro-B,55.392094,70.95865,195.96,0.0

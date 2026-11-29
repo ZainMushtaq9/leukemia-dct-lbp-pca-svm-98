@@ -1,0 +1,13 @@
+item,value
+total images,3242
+classes,4
+Benign,512
+Early Pre-B,979
+Pre-B,955
+Pro-B,796
+original image size (all equal),varies
+resized image size,256x256
+features per image (DCT 21 + LBP 18 + intensity 4),43
+overfit-demo val size (5%),162
+honest val size (20%),648
+duplicated md5 files,40
