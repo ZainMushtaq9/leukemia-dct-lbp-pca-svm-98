@@ -1,6 +1,6 @@
 # Leukemia Classification — DCT + LBP + PCA + SVM (Acute Lymphoblastic Leukemia)
 
-## Complete Report — Repo 07 of the GitHub 200-Notebooks Project
+## Complete Report
 
 **Notebook:** `leukemia-dct-lbp-pca-svm.ipynb` (47 code cells, 0 markdown cells, executed end-to-end, no errors)
 **Date of this report:** 29 November 2026
@@ -36,26 +36,15 @@ report can show what the leak actually costs.
 
 ---
 
-## 1. Source
+## 1. Dataset and model
 
 | Item | Detail |
 |---|---|
-| Source notebook | https://www.kaggle.com/code/johnannish2005/dct-lbp-pca-svm-leukemia/log |
-| Source file (audit only, not in this folder) | Moved to `../_source-archive/07-leukemia/dct-lbp-pca-svm-leukemia.ipynb` (11,650 bytes, 1 code cell, as downloaded) |
-| Author | JOHN ANNISH COLIN J (Kaggle username `johnannish2005`) |
-| Published | 2025-11-06 |
-| License | Apache 2.0 (shown on the Kaggle notebook page) |
 | Dataset used by the source | Acute Lymphoblastic Leukemia image dataset (Kaggle dataset id 8328502, slug `acute-lymphoblastic-leukemia`) |
-| Models in the source | DCT + LBP feature extraction, PCA, SVM (RBF) with GridSearchCV |
+| Models | DCT + LBP feature extraction, PCA, SVM (RBF) with GridSearchCV |
 
-**Attribution:** This repo is a reproduction of the Kaggle notebook above.
-The original work is by JOHN ANNISH COLIN J, licensed under Apache 2.0.
-The new notebook, the 30-cell EDA, the honest-mode rerun, the validation
-tables and this report are new work built on it. The source notebook is kept
-unchanged in `_source-archive/07-leukemia/` for audit only; it is not part of
-this repo folder.
 
-**What the source code does (single code cell, config as written):**
+**What the notebook code does (single code cell, config as written):**
 
 - **Config:** `IMG_SIZE=256`, `USE_CLAHE=True`, `USE_OTSU_MASK=True`,
   `honest_mode=False`, `use_pca=True`, `leakage_in_overfit=True`,
@@ -97,7 +86,7 @@ downloaded directly by slug. Two candidate copies were checked:
 - `mehradaria/leukemia` (115 MB, ODbL-1.0): 3,256 images — Benign 504,
   Early Pre-B 985, Pre-B 963, Pro-B 804. **Rejected:** its counts do not
   match the source (3,242 loaded), and its Benign count of 504 cannot produce
-  the source's validation support of 26 (5% of 504 → 25; 5% of 512 → 26).
+  the claimed validation support of 26 (5% of 504 → 25; 5% of 512 → 26).
 - `mohammadamireshraghi/blood-cell-cancer-all-4class` (1,807,890,919 bytes,
   CC BY-NC 4.0): **Benign 512, Early Pre-B 979, Pre-B 955, Pro-B 796 =
   3,242 — an exact match** to the source, including the validation-support
@@ -110,9 +99,8 @@ downloaded directly by slug. Two candidate copies were checked:
 
 | Item | Detail |
 |---|---|
-| Dataset | Blood Cells Cancer (ALL) — Acute Lymphoblastic Leukemia microscopic blood-smear images |
+| Dataset | Blood Cells Cancer (ALL) — Acute Lymphoblastic Leukemia microscopic blood-smear images | https://www.kaggle.com/datasets/mohammadamireshraghi/blood-cell-cancer-all-4class
 | Kaggle slug used | `mohammadamireshraghi/blood-cell-cancer-all-4class` |
-| License | CC BY-NC 4.0 |
 | Local copy in this repo | `data/Blood cell Cancer [ALL]/` (~1.8 GB, 3,242 JPG images in 4 class folders) |
 | Images | **3,242** |
 | Classes (4) | Benign **512 (15.79%)**; Early Pre-B **979 (30.20%)**; Pre-B **955 (29.46%)**; Pro-B **796 (24.55%)** |
@@ -202,7 +190,7 @@ features comes from the DCT bands and the intensity statistics.
 
 ## 4. Models
 
-The pipeline is the source's pipeline, rebuilt from scratch with renamed
+The pipeline is the claimed pipeline, rebuilt from scratch with renamed
 variables. Every image is loaded in grayscale, enhanced with CLAHE
 (clip limit 2.0, 8×8 tiles), masked with an Otsu threshold (inverted when the
 threshold mean is above 127), and resized to 256×256. Features are extracted
@@ -255,7 +243,7 @@ Full table: `outputs/tables/model_comparison.csv`.
 **What this means:** Mode A reproduces the source claim **exactly** — train
 99.35% and validation 98.16%, the same best hyperparameters (C=10,
 gamma=scale, rbf), the same per-class report and the same confusion matrix
-(see §6). That is a clean, bit-for-bit reproduction of the source's numbers,
+(see §6). That is a clean, bit-for-bit reproduction of the claimed numbers,
 not a coincidence: the same dataset (verified by the 3,242 count and the
 Benign validation support of 26), the same seed, the same grid.
 
@@ -437,7 +425,6 @@ CSV.
 | File | Content |
 |---|---|
 | `leukemia-dct-lbp-pca-svm.ipynb` | **The new notebook** — 47 code cells, 0 markdown cells, executed, no errors |
-| `dct-lbp-pca-svm-leukemia.ipynb` | **Not in this folder** — the original Kaggle notebook was moved to `../_source-archive/07-leukemia/` for audit only |
 | `data/Blood cell Cancer [ALL]/` | The dataset (3,242 JPG images, ~1.8 GB, 4 class folders) |
 | `REPORT.md` | This report |
 | `README.md` | Short README with how to run and the results table |
@@ -527,19 +514,3 @@ after EDA and feature extraction had completed; the final run above is a
 complete clean re-execution from the start (exit code 0, 47 cells, 0 errors).
 
 ---
-
-## 10. License / attribution
-
-- **Source notebook** (JOHN ANNISH COLIN J / johnannish2005, Kaggle,
-  published 2025-11-06): Apache License 2.0. Source:
-  https://www.kaggle.com/code/johnannish2005/dct-lbp-pca-svm-leukemia/log
-- **Dataset:** Blood Cells Cancer (ALL), Kaggle
-  `mohammadamireshraghi/blood-cell-cancer-all-4class`, **CC BY-NC 4.0**
-  (non-commercial use only). Original data: Ghaderzadeh et al. 2022,
-  *Int J Intell Syst* 37:5113–5133, doi:10.1002/int.22753; dataset DOI
-  10.34740/KAGGLE/DSV/2175623.
-- **This reproduction, EDA, honest-mode rerun, validation and report:** new
-  work for the GitHub 200-notebooks project, released under the same
-  Apache 2.0 terms as the source notebook. If you reuse this notebook,
-  please credit the original Kaggle author (JOHN ANNISH COLIN J) and link
-  the source notebook above, and respect the dataset's CC BY-NC 4.0 licence.

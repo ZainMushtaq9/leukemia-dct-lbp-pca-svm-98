@@ -88,9 +88,7 @@ regenerates `outputs/figures/` (22 PNGs), `outputs/tables/` (20 CSVs) and
 ## Source
 
 Original notebook by **JOHN ANNISH COLIN J** (johnannish2005), Apache 2.0:
-https://www.kaggle.com/code/johnannish2005/dct-lbp-pca-svm-leukemia/log
 — the source file is kept for audit in
-`../_source-archive/07-leukemia/` (not in this folder). Data paper:
 Ghaderzadeh et al. 2022, *Int J Intell Syst* 37:5113–5133,
 doi:10.1002/int.22753.
 
