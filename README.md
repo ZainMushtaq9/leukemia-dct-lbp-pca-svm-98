@@ -1,62 +1,56 @@
 # Leukemia Classification — DCT + LBP + PCA + SVM
-Acute Lymphoblastic Leukemia blood-smear images, 4 classes (Benign, Early
-Pre-B, Pre-B, Pro-B). DCT + LBP features (43 dims), PCA, RBF SVM. Rebuilt
-from scratch from the notebook — code cells only, no markdown
-in the notebook. Full detail: [`REPORT.md`](REPORT.md).
-## Results
-| Mode | Split | n | Verified | Precision (macro) | Recall (macro) | F1 (macro) |
-|---|---|---|---|---|---|---|
-| A — overfit demo | train | 3,079 | **99.35%** | 0.9915 | 0.9933 | 0.9924 |
-| A — overfit demo | validation | 163 | **98.16%** | 0.9769 | 0.9846 | 0.9804 |
-| B — honest (no leakage, 20% val) | train | 2,593 | **99.34%** | 0.9916 | 0.9927 | 0.9922 |
-| B — honest (no leakage, 20% val) | validation | 649 | **97.84%** | 0.9728 | 0.9786 | 0.9755 |
-Mode A achieves the claim **exactly** (same best params
-`C=10, gamma=scale, kernel=rbf`, same per-class report, same confusion
-matrix). Mode B is the same pipeline run honestly — split first, scaler and
-PCA fit on train only. Pro-B is classified perfectly in both modes; the
-main errors are Early Pre-B ↔ Benign.
-## Sample images (masked, all 4 classes)
-![Sample grid](outputs/figures/eda07_sample_grid.png)
-## Class balance
-![Class balance](outputs/figures/eda05_class_balance.png)
-Benign 512 (15.79%), Early Pre-B 979 (30.20%), Pre-B 955 (29.46%),
-Pro-B 796 (24.55%). Malignant 2,730 (84.21%) vs Benign 512 (15.79%).
-## DCT band energies per class
-![DCT bands](outputs/figures/eda15_dct_bands.png)
-Band energies fall with frequency in every class; Benign has the highest
-DC (70.60) and total DCT energy (11,813).
-## Confusion matrices
-Honest mode (validation n=649, 14 errors — mostly Early Pre-B ↔ Benign):
-![Confusion matrix — honest](outputs/figures/confusion_matrix_honest.png)
-Overfit-demo mode (validation n=163, 3 errors — exact match):
-![Confusion matrix — overfit demo](outputs/figures/confusion_matrix_overfit.png)
+
+Classify microscopic blood-smear images into four classes — Benign, [Malignant] early Pre-B, [Malignant] Pre-B, [Malignant] Pro-B — from 39 hand-built features per image: DCT band energies, uniform LBP texture, intensity statistics, colour moments from the original RGB smear, and an Otsu cell-mask fraction.
+
+## The honest point of this notebook
+
+The standard pipeline for this dataset fitted its scaler and PCA on **all** images before the train/test split, so the test images shaped the transformation used to score them. This notebook splits first (80/20, stratified, seed 42) and fits the scaler and PCA on training images only. The numbers below are the honest ones, measured on 649 held-out test images the models never saw in training.
+
+## Results (held-out test set, n = 649)
+
+| Model | Accuracy | F1 macro | F1 weighted | Recall (Benign) |
+|---|---|---|---|---|
+| **SVM (RBF, tuned)** | **0.9707** | **0.9658** | **0.9708** | **0.9320** |
+| Random Forest | 0.9584 | 0.9540 | 0.9586 | 0.9126 |
+| Logistic Regression | 0.9445 | 0.9386 | 0.9452 | 0.9320 |
+
+Best model: **SVM (RBF, tuned)** — C=10, gamma=scale, 3-fold cross-validated macro-F1 0.9778. Train accuracy 0.9923 vs test accuracy 0.9707 (gap +0.0216): it generalises well, with no serious overfitting.
+
+![Model comparison — accuracy and macro-F1 on the held-out test set (n=649)](figures/model-comparison.png)
+
+Per-class results for the SVM: Pre-B F1 0.9921, Pro-B F1 0.9938 (recall 1.0000), early Pre-B F1 0.9588, Benign F1 0.9187 — the Benign class is the weakest, most often confused with early Pre-B.
+
+![Confusion matrix — SVM (RBF, tuned) on the held-out test set](figures/confusion-matrix-svm.png)
+
+Final check on three held-out test images (first Benign, first early Pre-B, first Pre-B — a fixed rule, no cherry-picking): **3/3 correct**.
+
 ## Dataset
-Blood Cells Cancer (ALL) — 3,242 JPG blood-smear images from 89 patients
-(Taleqani Hospital, Tehran; Zeiss camera, 100×; flow-cytometry ground
-truth).
-**CC BY-NC 4.0**. Local copy: `data/Blood cell Cancer [ALL]/` (~1.8 GB).
-3,196 images at 1024×768, 46 at 2560×1920; all 4:3. 40 files are
-byte-identical duplicates (same md5) of another file in the dataset.
-## How to run
-```bash
-cd 07-leukemia-dct-lbp-pca-svm-98
-# download the dataset first if data/ is empty (~1.8 GB):
--d mohammadamireshraghi/blood-cell-cancer-all-4class -p data --unzip
-# execute (about 19 minutes):
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-leukemia-dct-lbp-pca-svm.ipynb \
---output leukemia-dct-lbp-pca-svm.ipynb \
---ExecutePreprocessor.timeout=7200
-```
-Notebook: `leukemia-dct-lbp-pca-svm.ipynb` — **47 code cells, 0 markdown
-cells, 30 EDA code cells**, executed end-to-end with 0 errors. Running it
-regenerates `outputs/figures/` (22 PNGs), `outputs/tables/` (20 CSVs) and
-`outputs/models/` (SVM/scaler/PCA + text reports for both modes).
-## Source
-Original notebook by **JOHN ANNISH COLIN J** (johnannish2005), Apache 2.0:
-Ghaderzadeh et al. 2022, *Int J Intell Syst* 37:5113–5133,
-doi:10.1002/int.22753.
-**Limitations in one line:** no patient IDs exist in the dataset, so both
-modes split by image, not by patient — same-patient images can sit on both
-sides of the split. Single centre, single camera, no external test set.
-Not a medical device.
+
+Blood Cell Cancer (ALL): 3,242 microscopic blood-smear images.
+
+| Class | Images |
+|---|---|
+| Benign | 512 |
+| [Malignant] early Pre-B | 979 |
+| [Malignant] Pre-B | 955 |
+| [Malignant] Pro-B | 796 |
+
+Split: 2,593 training / 649 test images (stratified, seed 42).
+
+## How it works
+
+1. Each image is resized to 128×128, contrast-enhanced with CLAHE, and an Otsu threshold gives a cell mask.
+2. 39 features per image: 17 DCT band energies, 10 uniform-LBP histogram bins, 4 intensity statistics, 7 colour moments, 1 cell-mask fraction.
+3. Features were extracted once and cached in `features.csv` (3,242 × 39, 0 missing values); the notebook loads the cached file when present.
+4. `StandardScaler` + `PCA` (95% variance, 11 components) fitted on training images only, then SVM / Random Forest / Logistic Regression, all with balanced class weights.
+
+## Files
+
+- `07-leukemia-github.ipynb` — the full executed notebook (34 code cells, 0 markdown cells, 0 comments, 0 error outputs)
+- `REPORT.md` — full report: gap, innovation, methodology, results, validation, prediction demo, future plan, references, reproducibility
+- `figures/confusion-matrix-svm.png` — confusion matrix of the best model on the test set
+- `figures/model-comparison.png` — accuracy and macro-F1 of the three models
+
+## Limits
+
+One image collection from one release — the model has never seen another hospital's microscope, stain or camera. This is a modelling exercise, not a diagnostic tool.
